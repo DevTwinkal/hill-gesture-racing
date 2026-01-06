@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hill Gesture Racing | Hand-Controlled</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Titan+One&display=swap"
+        rel="stylesheet">
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="game-wrapper">
+        <!-- Main Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- TOP HUD: Score, Coins, FPS -->
+        <div class="hud-top-bar">
+            <div class="hud-pill distance-pill">
+                <span class="hud-label">DIST</span>
+                <span class="hud-value" id="score-display">0</span>m
+            </div>
+
+            <div class="hud-pill coins-pill">
+                <span class="hud-icon">🪙</span>
+                <span class="hud-value" id="coin-display">0</span>
+            </div>
+
+            <div class="hud-pill level-pill">
+                <span class="hud-label">LEVEL</span>
+                <span class="hud-value" id="level-display">1</span>
+            </div>
+
+            <!-- Mini Stats Hidden/Subtle -->
+            <div class="debug-stats">
+                FPS: <span id="fps-display">60</span>
+            </div>
+        </div>
+
+        <!-- CAMERA OVERLAY (Floating Bottom Left) -->
+        <div class="camera-floater">
+            <div class="camera-frame">
+                <video id="camera-video" playsinline></video>
+                <canvas id="camera-canvas"></canvas>
+                <div class="camera-status" id="camera-overlay">
+                    <span>🔴 CAM OFF</span>
+                </div>
+            </div>
+
+            <!-- Gesture Feedback -->
+            <div class="gesture-feedback">
+                <div class="gesture-text" id="gesture-display">WAITING...</div>
+                <div class="finger-box">
+                    <span class="finger-dot"></span>
+                    <span class="finger-dot"></span>
+                    <span class="finger-dot"></span>
+                    <span class="finger-dot"></span>
+                    <span class="finger-dot"></span>
+                </div>
+                <button id="camera-toggle" class="cam-btn">📷 ENABLE CAM</button>
+            </div>
+            <div id="camera-message" class="hidden"></div>
+            <span id="camera-btn-text" class="hidden"></span>
+        </div>
+
+        <!-- BOTTOM RIGHT: Speed & Fuel -->
+        <div class="hud-gauges">
+            <div class="fuel-group">
+                <div class="fuel-text">FUEL <span id="fuel-percentage">100%</span></div>
+                <div class="fuel-container">
+                    <div class="fuel-fill" id="fuel-fill"></div>
+                </div>
+            </div>
+
+            <div class="speed-group">
+                <div class="speed-dial">
+                    <svg class="dial-svg" viewBox="0 0 100 100">
+                        <circle class="dial-bg" cx="50" cy="50" r="45"></circle>
+                        <circle class="dial-fill" id="speed-gauge-fill" cx="50" cy="50" r="45"></circle>
+                    </svg>
+                    <div class="speed-inner">
+                        <span id="speed-value">0</span>
+                        <small>KM/H</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HIDDEN but kept for JS compatibility (Slope/Throttle/Stats) -->
+        <div class="hidden">
+            <div id="throttle-fill"></div>
+            <div id="slope-value"></div>
+            <div id="slope-arrow"></div>
+            <div id="status-display"></div>
+            <div id="top-speed"></div>
+            <div id="game-time"></div>
+            <div id="hills-climbed"></div>
+            <div id="best-distance"></div>
+        </div>
+
+        <!-- SCREENS -->
+        <div class="overlay-screen" id="start-screen">
+            <div class="menu-card">
+                <h1>HILL GESTURE <span>RACING</span></h1>
+                <p class="subtitle">Use your Hand to Drive!</p>
+
+                <div class="gesture-tutorial">
+                    <div class="tut-item">✋ <b>FULL SPEED</b></div>
+                    <div class="tut-item">✊ <b>BRAKE</b></div>
+                    <div class="tut-item">✌️ <b>SLOW</b></div>
+                </div>
+
+                <button id="start-btn" class="menu-btn play-btn">▶ START ENGINE</button>
+            </div>
+        </div>
+
+        <div class="overlay-screen hidden" id="game-over-overlay">
+            <div class="menu-card game-over-card">
+                <h2>OUT OF FUEL!</h2>
+                <div class="final-score-box">
+                    <span>DISTANCE</span>
+                    <h3 id="final-score">0</h3>
+                </div>
+                <button id="restart-btn" class="menu-btn restart-btn">🔄 TRY AGAIN</button>
+            </div>
+        </div>
+
+    </div>
+    <script src="/static/game.js"></script>
+</body>
+
+</html>
